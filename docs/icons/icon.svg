@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f4fb0"/>
+      <stop offset="1" stop-color="#1f3786"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#tile)"/>
+  <rect x="26" y="26" width="460" height="460" rx="88" fill="none" stroke="#e2ab3f" stroke-opacity="0.85" stroke-width="3"/>
+  <g id="mark" transform="translate(76.8 66.7) scale(5.6)">
+    <path d="M26.91 16.91H37.09V27.09H26.91Z M32 14.8L39.2 22L32 29.2L24.8 22Z" fill="#e8b247"/>
+    <path d="M11 59V30C11 18.5 20.5 10.8 32 4.5C43.5 10.8 53 18.5 53 30V59" fill="none" stroke="#f7f1e3" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 54C26.6 49.6 20.6 47.9 15 48.3V41.8C20.7 41.3 26.8 43.1 32 47.2C37.2 43.1 43.3 41.3 49 41.8V48.3C43.4 47.9 37.4 49.6 32 54Z" fill="#f7f1e3"/>
+  </g>
+</svg>

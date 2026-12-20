@@ -1,0 +1,1 @@
+var e=[{slug:`nawawi`,name:`الأربعون النووية`,count:42},{slug:`qudsi`,name:`الأحاديث القدسية`,count:40}];function t(e){return Math.floor(Date.UTC(e.getFullYear(),e.getMonth(),e.getDate())/864e5)}function n(n=new Date){let r=t(n),i=e[(r%2+2)%2],a=Math.floor(r/2)%i.count+1;return{book:i.slug,bookName:i.name,number:a}}export{n as t};

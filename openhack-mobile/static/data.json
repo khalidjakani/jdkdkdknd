@@ -1,0 +1,402 @@
+{
+ "fetchedAt": "2026-12-20T09:27:29Z",
+ "demo": true,
+ "status": {
+  "app": "openhack-mobile",
+  "openhack": {
+   "app": "openhack",
+   "version": "2.1.1",
+   "home": "/home/user/.openhack",
+   "instanceId": "78453feb-cfd5-45da-81d1-f15e0e9f4cb7",
+   "activeScans": 0
+  },
+  "providers": [
+   {
+    "id": "openai",
+    "ready": false,
+    "detail": "Connect an API key in OpenHack setup or set the provider environment variable.",
+    "savedKeyConfigured": false
+   },
+   {
+    "id": "anthropic",
+    "ready": false,
+    "detail": "Connect an API key in OpenHack setup or set the provider environment variable.",
+    "savedKeyConfigured": false
+   },
+   {
+    "id": "morph",
+    "ready": false,
+    "detail": "Connect an API key in OpenHack setup or set the provider environment variable.",
+    "savedKeyConfigured": false
+   },
+   {
+    "id": "codex",
+    "ready": false,
+    "detail": "Codex was not found or could not be reached on this machine."
+   },
+   {
+    "id": "claude-code",
+    "ready": false,
+    "detail": "Claude Code was not found or could not be reached on this machine."
+   }
+  ],
+  "model": "gpt-5-mini",
+  "demo": true,
+  "demoReason": "لا توجد فحوصات حقيقية بعد — يلزم مفتاح API لبدء فحص."
+ },
+ "scans": [
+  {
+   "version": 1,
+   "id": "demo0000000000000000000000000001",
+   "project": "shop-api",
+   "root": "/demo/shop-api",
+   "model": "gpt-5-mini",
+   "provider": "openai",
+   "startedAt": "2026-02-19T10:00:00.000Z",
+   "finishedAt": "2026-02-19T10:42:18.000Z",
+   "state": "complete",
+   "phase": "اكتمل الفحص",
+   "inventory": {
+    "files": 148,
+    "bytes": 512340,
+    "skipped": 3,
+    "limited": false
+   },
+   "readFiles": [
+    "src/routes/orders.js",
+    "config/stripe.js",
+    "src/views/search.js",
+    "src/server.js"
+   ],
+   "findings": [
+    {
+     "id": "f001",
+     "title": "حقن SQL عبر مُعامل الطلب في مسار الطلبات",
+     "severity": "critical",
+     "cwe": "CWE-89",
+     "file": "src/routes/orders.js",
+     "line": 42,
+     "endLine": 45,
+     "summary": "يُبنى استعلام SQL بإسقاط قيمة طلب المستخدم مباشرة داخل نص الاستعلام دون تهيئة المعاملات. يسمح لعميل غير مصادَق عليه باستخراج كل جدول orders و users أو تعديله.",
+     "evidence": "const q = `SELECT * FROM orders WHERE id = ${req.params.id}`;\ndb.query(q);",
+     "dataFlow": "req.params.id ← المسار ← db.query بدون معاملات مُهيّأة ← قاعدة البيانات",
+     "impact": "قراءة وتعديل كامل بيانات العملاء (بطاقات، عناوين، طلبات) وتجاوز تسجيل الدخول.",
+     "remediation": "استخدم معاملات الاستعلام المُهيّأة: db.query('SELECT * FROM orders WHERE id = ?', [req.params.id]) وأضف طبقة تحقق من نوع المُدخلات.",
+     "validation": "validated",
+     "validationReason": "تمت مطابقة الدليل مع مسار التنفيذ في المصدر.",
+     "poc": {
+      "status": "unavailable",
+      "reason": "البيانات التجريبية لا تتضمن نص برمجي تنفيذي؛ التشغيل يتم من لوحة التحكم الحقيقية."
+     },
+     "status": "open",
+     "note": "",
+     "updatedAt": "2026-02-19T10:41:00.000Z",
+     "key": "demo0000000000000000000000000001:f001",
+     "scanId": "demo0000000000000000000000000001",
+     "project": "shop-api",
+     "root": "/demo/shop-api"
+    },
+    {
+     "id": "f002",
+     "title": "مفتاح API مكتوب داخل المستودع",
+     "severity": "high",
+     "cwe": "CWE-798",
+     "file": "config/stripe.js",
+     "line": 7,
+     "endLine": 10,
+     "summary": "مفتاح سري للدفع (sk_live_...) مكتوب حرفيًا في الملف ويُرفع مع الكود. أي شخص يصل للمستودع يستطيع تنفيذ عمليات دفع باسم المشروع.",
+     "evidence": "const STRIPE_SECRET = 'sk_live_51H...EXAMPLE';",
+     "dataFlow": "المستودع ← git history ← أي مساهم أو قارئ للملف ← بوابة الدفع",
+     "impact": "خسارة مالية مباشرة وتسريب بيانات دفع العملاء.",
+     "remediation": "انقل المفتاح إلى متغير بيئة (process.env.STRIPE_SECRET) وألغِ المفتاح المكشوف من تاريخ Git أوّلًا ثم أعد إصداره.",
+     "validation": "validated",
+     "validationReason": "تمت مطابقة الدليل مع مسار التنفيذ في المصدر.",
+     "poc": {
+      "status": "unavailable",
+      "reason": "البيانات التجريبية لا تتضمن نص برمجي تنفيذي؛ التشغيل يتم من لوحة التحكم الحقيقية."
+     },
+     "status": "open",
+     "note": "",
+     "updatedAt": "2026-02-19T10:41:00.000Z",
+     "key": "demo0000000000000000000000000001:f002",
+     "scanId": "demo0000000000000000000000000001",
+     "project": "shop-api",
+     "root": "/demo/shop-api"
+    },
+    {
+     "id": "f003",
+     "title": "XSS مخزّن في صفحة نتائج البحث",
+     "severity": "medium",
+     "cwe": "CWE-79",
+     "file": "src/views/search.js",
+     "line": 88,
+     "endLine": 91,
+     "summary": "تُدرج عبارة البحث من قاعدة البيانات في DOM عبر innerHTML دون تنظيف، فيستطيع المهاجم تخزين سكربت يتعرض لكل زائر للنتائج.",
+     "evidence": "resultsEl.innerHTML = `<li>${hit.title}</li>`;",
+     "dataFlow": "مُدخل المستخدم ← قاعدة البيانات ← innerHTML ← متصفح الضحية",
+     "impact": "سرقة جلسات المتصفح وانتحال هوية المستخدم داخل نطاق الموقع.",
+     "remediation": "استخدم textContent أو مكتبة تنظيف مدخلات (DOMPurify) قبل الإدراج.",
+     "validation": "uncertain",
+     "validationReason": "تمت مطابقة الدليل مع مسار التنفيذ في المصدر.",
+     "poc": {
+      "status": "unavailable",
+      "reason": "البيانات التجريبية لا تتضمن نص برمجي تنفيذي؛ التشغيل يتم من لوحة التحكم الحقيقية."
+     },
+     "status": "open",
+     "note": "",
+     "updatedAt": "2026-02-19T10:41:00.000Z",
+     "key": "demo0000000000000000000000000001:f003",
+     "scanId": "demo0000000000000000000000000001",
+     "project": "shop-api",
+     "root": "/demo/shop-api"
+    },
+    {
+     "id": "f004",
+     "title": "غياب رؤوس أمان أساسية في الاستجابة",
+     "severity": "low",
+     "cwe": "CWE-693",
+     "file": "src/server.js",
+     "line": 15,
+     "endLine": 18,
+     "summary": "لا تضبط الخادمة رؤوس HSTS ولا X-Content-Type-Options ولا Content-Security-Policy، ما يزيد أثر أي ثغرة أخرى.",
+     "evidence": "app.use((req, res) => { res.setHeader('X-Powered-By', 'Express'); });",
+     "dataFlow": "الخادمة ← متصفح العميل",
+     "impact": "تعزيز أثر هجمات الاحتيال عبر المحتوى وتنزيل الملفات الخبيثة.",
+     "remediation": "أضف helmet.js مع إعدادات مناسبة للنطاق.",
+     "validation": "rejected",
+     "validationReason": "تمت مطابقة الدليل مع مسار التنفيذ في المصدر.",
+     "poc": {
+      "status": "unavailable",
+      "reason": "البيانات التجريبية لا تتضمن نص برمجي تنفيذي؛ التشغيل يتم من لوحة التحكم الحقيقية."
+     },
+     "status": "open",
+     "note": "",
+     "updatedAt": "2026-02-19T10:41:00.000Z",
+     "key": "demo0000000000000000000000000001:f004",
+     "scanId": "demo0000000000000000000000000001",
+     "project": "shop-api",
+     "root": "/demo/shop-api"
+    }
+   ],
+   "usage": {
+    "input": 1204112,
+    "output": 84003,
+    "requests": 96,
+    "costUsd": 1.42
+   },
+   "events": [
+    {
+     "at": "2026-02-19T10:00:04.000Z",
+     "message": "بدأ فحص مصدر المشروع"
+    },
+    {
+     "at": "2026-02-19T10:41:50.000Z",
+     "message": "تم تأكيد 3 نتائج ورفض 1"
+    },
+    {
+     "at": "2026-02-19T10:42:18.000Z",
+     "message": "اكتمل الفحص"
+    }
+   ]
+  },
+  {
+   "version": 1,
+   "id": "demo0000000000000000000000000002",
+   "project": "landing-page",
+   "root": "/demo/landing-page",
+   "model": "gpt-5-mini",
+   "provider": "openai",
+   "startedAt": "2026-02-17T08:30:00.000Z",
+   "finishedAt": "2026-02-17T08:35:44.000Z",
+   "state": "complete",
+   "phase": "اكتمل الفحص",
+   "inventory": {
+    "files": 42,
+    "bytes": 96000,
+    "skipped": 0,
+    "limited": false
+   },
+   "readFiles": [
+    "net/client.js"
+   ],
+   "findings": [
+    {
+     "id": "f101",
+     "title": "تعطيل التحقق من الشهادات في عميل الويب الداخلي",
+     "severity": "medium",
+     "cwe": "CWE-295",
+     "file": "net/client.js",
+     "line": 23,
+     "endLine": 26,
+     "summary": "rejectUnauthorized: false يُعطّل التحقق من شهادة TLS لكل النداءات الخارجية.",
+     "evidence": "const agent = new https.Agent({ rejectUnauthorized: false });",
+     "dataFlow": "الاتصال الخارجي ← MitM على الشبكة",
+     "impact": "اعتراض الرسائل الحساسة على الشبكات العامة.",
+     "remediation": "أعد تفعيل التحقق وثبّت شهادة الجذر الخاصة بالبيئة عبر NODE_EXTRA_CA_CERTS.",
+     "validation": "validated",
+     "validationReason": "تمت مطابقة الدليل مع مسار التنفيذ في المصدر.",
+     "poc": {
+      "status": "unavailable",
+      "reason": "البيانات التجريبية لا تتضمن نص برمجي تنفيذي؛ التشغيل يتم من لوحة التحكم الحقيقية."
+     },
+     "status": "open",
+     "note": "",
+     "updatedAt": "2026-02-19T10:41:00.000Z",
+     "key": "demo0000000000000000000000000002:f101",
+     "scanId": "demo0000000000000000000000000002",
+     "project": "landing-page",
+     "root": "/demo/landing-page"
+    }
+   ],
+   "usage": {
+    "input": 310000,
+    "output": 21000,
+    "requests": 24,
+    "costUsd": 0.31
+   },
+   "events": [
+    {
+     "at": "2026-02-17T08:35:44.000Z",
+     "message": "اكتمل الفحص"
+    }
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "id": "f001",
+   "title": "حقن SQL عبر مُعامل الطلب في مسار الطلبات",
+   "severity": "critical",
+   "cwe": "CWE-89",
+   "file": "src/routes/orders.js",
+   "line": 42,
+   "endLine": 45,
+   "summary": "يُبنى استعلام SQL بإسقاط قيمة طلب المستخدم مباشرة داخل نص الاستعلام دون تهيئة المعاملات. يسمح لعميل غير مصادَق عليه باستخراج كل جدول orders و users أو تعديله.",
+   "evidence": "const q = `SELECT * FROM orders WHERE id = ${req.params.id}`;\ndb.query(q);",
+   "dataFlow": "req.params.id ← المسار ← db.query بدون معاملات مُهيّأة ← قاعدة البيانات",
+   "impact": "قراءة وتعديل كامل بيانات العملاء (بطاقات، عناوين، طلبات) وتجاوز تسجيل الدخول.",
+   "remediation": "استخدم معاملات الاستعلام المُهيّأة: db.query('SELECT * FROM orders WHERE id = ?', [req.params.id]) وأضف طبقة تحقق من نوع المُدخلات.",
+   "validation": "validated",
+   "validationReason": "تمت مطابقة الدليل مع مسار التنفيذ في المصدر.",
+   "poc": {
+    "status": "unavailable",
+    "reason": "البيانات التجريبية لا تتضمن نص برمجي تنفيذي؛ التشغيل يتم من لوحة التحكم الحقيقية."
+   },
+   "status": "open",
+   "note": "",
+   "updatedAt": "2026-02-19T10:41:00.000Z",
+   "key": "demo0000000000000000000000000001:f001",
+   "scanId": "demo0000000000000000000000000001",
+   "project": "shop-api",
+   "root": "/demo/shop-api"
+  },
+  {
+   "id": "f002",
+   "title": "مفتاح API مكتوب داخل المستودع",
+   "severity": "high",
+   "cwe": "CWE-798",
+   "file": "config/stripe.js",
+   "line": 7,
+   "endLine": 10,
+   "summary": "مفتاح سري للدفع (sk_live_...) مكتوب حرفيًا في الملف ويُرفع مع الكود. أي شخص يصل للمستودع يستطيع تنفيذ عمليات دفع باسم المشروع.",
+   "evidence": "const STRIPE_SECRET = 'sk_live_51H...EXAMPLE';",
+   "dataFlow": "المستودع ← git history ← أي مساهم أو قارئ للملف ← بوابة الدفع",
+   "impact": "خسارة مالية مباشرة وتسريب بيانات دفع العملاء.",
+   "remediation": "انقل المفتاح إلى متغير بيئة (process.env.STRIPE_SECRET) وألغِ المفتاح المكشوف من تاريخ Git أوّلًا ثم أعد إصداره.",
+   "validation": "validated",
+   "validationReason": "تمت مطابقة الدليل مع مسار التنفيذ في المصدر.",
+   "poc": {
+    "status": "unavailable",
+    "reason": "البيانات التجريبية لا تتضمن نص برمجي تنفيذي؛ التشغيل يتم من لوحة التحكم الحقيقية."
+   },
+   "status": "open",
+   "note": "",
+   "updatedAt": "2026-02-19T10:41:00.000Z",
+   "key": "demo0000000000000000000000000001:f002",
+   "scanId": "demo0000000000000000000000000001",
+   "project": "shop-api",
+   "root": "/demo/shop-api"
+  },
+  {
+   "id": "f003",
+   "title": "XSS مخزّن في صفحة نتائج البحث",
+   "severity": "medium",
+   "cwe": "CWE-79",
+   "file": "src/views/search.js",
+   "line": 88,
+   "endLine": 91,
+   "summary": "تُدرج عبارة البحث من قاعدة البيانات في DOM عبر innerHTML دون تنظيف، فيستطيع المهاجم تخزين سكربت يتعرض لكل زائر للنتائج.",
+   "evidence": "resultsEl.innerHTML = `<li>${hit.title}</li>`;",
+   "dataFlow": "مُدخل المستخدم ← قاعدة البيانات ← innerHTML ← متصفح الضحية",
+   "impact": "سرقة جلسات المتصفح وانتحال هوية المستخدم داخل نطاق الموقع.",
+   "remediation": "استخدم textContent أو مكتبة تنظيف مدخلات (DOMPurify) قبل الإدراج.",
+   "validation": "uncertain",
+   "validationReason": "تمت مطابقة الدليل مع مسار التنفيذ في المصدر.",
+   "poc": {
+    "status": "unavailable",
+    "reason": "البيانات التجريبية لا تتضمن نص برمجي تنفيذي؛ التشغيل يتم من لوحة التحكم الحقيقية."
+   },
+   "status": "open",
+   "note": "",
+   "updatedAt": "2026-02-19T10:41:00.000Z",
+   "key": "demo0000000000000000000000000001:f003",
+   "scanId": "demo0000000000000000000000000001",
+   "project": "shop-api",
+   "root": "/demo/shop-api"
+  },
+  {
+   "id": "f004",
+   "title": "غياب رؤوس أمان أساسية في الاستجابة",
+   "severity": "low",
+   "cwe": "CWE-693",
+   "file": "src/server.js",
+   "line": 15,
+   "endLine": 18,
+   "summary": "لا تضبط الخادمة رؤوس HSTS ولا X-Content-Type-Options ولا Content-Security-Policy، ما يزيد أثر أي ثغرة أخرى.",
+   "evidence": "app.use((req, res) => { res.setHeader('X-Powered-By', 'Express'); });",
+   "dataFlow": "الخادمة ← متصفح العميل",
+   "impact": "تعزيز أثر هجمات الاحتيال عبر المحتوى وتنزيل الملفات الخبيثة.",
+   "remediation": "أضف helmet.js مع إعدادات مناسبة للنطاق.",
+   "validation": "rejected",
+   "validationReason": "تمت مطابقة الدليل مع مسار التنفيذ في المصدر.",
+   "poc": {
+    "status": "unavailable",
+    "reason": "البيانات التجريبية لا تتضمن نص برمجي تنفيذي؛ التشغيل يتم من لوحة التحكم الحقيقية."
+   },
+   "status": "open",
+   "note": "",
+   "updatedAt": "2026-02-19T10:41:00.000Z",
+   "key": "demo0000000000000000000000000001:f004",
+   "scanId": "demo0000000000000000000000000001",
+   "project": "shop-api",
+   "root": "/demo/shop-api"
+  },
+  {
+   "id": "f101",
+   "title": "تعطيل التحقق من الشهادات في عميل الويب الداخلي",
+   "severity": "medium",
+   "cwe": "CWE-295",
+   "file": "net/client.js",
+   "line": 23,
+   "endLine": 26,
+   "summary": "rejectUnauthorized: false يُعطّل التحقق من شهادة TLS لكل النداءات الخارجية.",
+   "evidence": "const agent = new https.Agent({ rejectUnauthorized: false });",
+   "dataFlow": "الاتصال الخارجي ← MitM على الشبكة",
+   "impact": "اعتراض الرسائل الحساسة على الشبكات العامة.",
+   "remediation": "أعد تفعيل التحقق وثبّت شهادة الجذر الخاصة بالبيئة عبر NODE_EXTRA_CA_CERTS.",
+   "validation": "validated",
+   "validationReason": "تمت مطابقة الدليل مع مسار التنفيذ في المصدر.",
+   "poc": {
+    "status": "unavailable",
+    "reason": "البيانات التجريبية لا تتضمن نص برمجي تنفيذي؛ التشغيل يتم من لوحة التحكم الحقيقية."
+   },
+   "status": "open",
+   "note": "",
+   "updatedAt": "2026-02-19T10:41:00.000Z",
+   "key": "demo0000000000000000000000000002:f101",
+   "scanId": "demo0000000000000000000000000002",
+   "project": "landing-page",
+   "root": "/demo/landing-page"
+  }
+ ]
+}

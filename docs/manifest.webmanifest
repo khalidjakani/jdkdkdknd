@@ -1,0 +1,88 @@
+{
+  "id": "/jakani/",
+  "name": "تراتيل",
+  "short_name": "تراتيل",
+  "description": "مصحف المدينة، تلاوات مع تظليل الآية، تفسير، أذكار، مواقيت الصلاة والقبلة — يعمل بدون إنترنت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/jakani/?source=pwa",
+  "scope": "/jakani/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1f4cbf",
+  "theme_color": "#fffcf5",
+  "categories": [
+    "books",
+    "education",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "/jakani/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/jakani/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/jakani/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/jakani/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "المصحف",
+      "short_name": "المصحف",
+      "url": "/jakani/mushaf",
+      "icons": [
+        {
+          "src": "/jakani/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "أذكار الصباح",
+      "short_name": "الصباح",
+      "url": "/jakani/azkar/morning",
+      "icons": [
+        {
+          "src": "/jakani/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "أذكار المساء",
+      "short_name": "المساء",
+      "url": "/jakani/azkar/evening",
+      "icons": [
+        {
+          "src": "/jakani/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "مواقيت الصلاة",
+      "short_name": "المواقيت",
+      "url": "/jakani/prayer",
+      "icons": [
+        {
+          "src": "/jakani/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
